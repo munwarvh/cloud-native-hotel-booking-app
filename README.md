@@ -1,4 +1,4 @@
-# 🏨 Vision Stays – OCI Hotel Booking Application
+# 🏨 OCI Hotel Booking Application
 
 > A cloud-native, microservices-based hotel booking application built for **Oracle Cloud Infrastructure (OCI)**.  
 > Customers can sign up, browse hotels, check room availability, make reservations and view bookings.  
@@ -703,13 +703,5 @@ http://localhost:8081/vs-customers/api/actuator/health
 http://localhost:8082/vs-hotels/api/actuator/health
 http://localhost:8083/vs-bookings/api/actuator/health
 ```
-
----
-
-## 📚 Workshop Guide
-
-The original workshop guide is available at:
-
-🔗 [Developing Cloud Native Applications on Oracle Cloud Infrastructure](https://mylearn.oracle.com/course/developing-cloud-native-applications-on-oci-workshop/35644/102393)
 
 ---
