@@ -1,0 +1,147 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+  application:
+    name: customers
+  datasource:
+    url: jdbc:h2:file:./data/visiondb;MODE=Oracle;AUTO_SERVER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+server:
+  port: 8081
+  servlet:
+    context-path: /vs-customers/api
+jwt:
+  secret: ${JWT_SECRET:local-dev-secret-change-me}
+  validity: 600
+  get:
+    token:
+      uri: /signin
+logging:
+  level:
+    com:
+      vs:
+        customer: DEBUG
+oci:
+  tenant:
+    config: local
+    region: us-ashburn-1
+    adb-username-ocid: ""
+    adb-password-ocid: ""
+    stream-ocid: ""
+    message-endpoint: ""
+    topic-ocid: ""
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  application:
+    name: customers
+  server:
+    port: 8080
+  datasource:
+    url: jdbc:oracle:thin:@vsdb_high?TNS_ADMIN=${HOME}/Wallet_vsdb
+    username: <username>
+    password: <password>
+  jpa:
+    database: oracle
+    hibernate:
+      naming_strategy: org.hibernate.cfg.ImprovedNamingStrategy
+      show-sql: true
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.Oracle12cDialect
+server:
+  servlet:
+    context-path: /vs-customers/api
+jwt:
+  secret: ${JWT_SECRET:change-me-in-env}
+  validity: 600
+  get:
+    token:
+      uri: /signin
+logging:
+  level:
+    com:
+      vs:
+        customer: DEBUG
+oci:
+  tenant:
+    config: oci
+    region: 
+    adb-username-ocid: 
+    adb-password-ocid: 
+    stream-ocid:
+    message-endpoint:
+    topic-ocid:
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  application:
+    name: customers
+  server:
+    port: 8080
+  datasource:
+    url: jdbc:oracle:thin:@vsdb_high?TNS_ADMIN=/Wallet_vsdb
+    username: <username>
+    password: <password>
+  jpa:
+    database: oracle
+    hibernate:
+      naming_strategy: org.hibernate.cfg.ImprovedNamingStrategy
+      show-sql: true
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.Oracle12cDialect
+server:
+  servlet:
+    context-path: /vs-customers/api
+jwt:
+  secret: ${JWT_SECRET:change-me-in-env}
+  validity: 600
+  get:
+    token:
+      uri: /signin
+logging:
+  level:
+    com:
+      vs:
+        customer: DEBUG
+oci:
+  tenant:
+    config: oci
+    region: 
+    adb-username-ocid: 
+    adb-password-ocid: 
+    stream-ocid: 
+    message-endpoint: 
+    topic-ocid:

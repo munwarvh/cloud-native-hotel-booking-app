@@ -1,0 +1,129 @@
+version: "3.9"
+
+# =============================================================
+# Vision Stays – Local Docker Compose
+# Services:
+#   customer-service  → http://localhost:8081
+#   hotel-service     → http://localhost:8082
+#   booking-service   → http://localhost:8083
+#   vs-web (nginx)    → http://localhost:3000
+#
+# All three Spring Boot services use the "local" profile which
+# uses an embedded H2 file-based database (no Oracle needed).
+# =============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # Customer Service  (auth / signup / signin)
+  # ----------------------------------------------------------
+  customer-service:
+    build:
+      context: ./customer-service
+      dockerfile: Dockerfile.local
+    image: visionstays/customer-service:local
+    container_name: customer-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+    volumes:
+      # Persist H2 database file between restarts
+      - customer-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/vs-customers/api/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - visionstays-net
+
+  # ----------------------------------------------------------
+  # Hotel Service  (hotels / rooms / room-types)
+  # ----------------------------------------------------------
+  hotel-service:
+    build:
+      context: ./hotel-service
+      dockerfile: Dockerfile.local
+    image: visionstays/hotel-service:local
+    container_name: hotel-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+    volumes:
+      - hotel-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/vs-hotels/api/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - visionstays-net
+
+  # ----------------------------------------------------------
+  # Booking Service  (create / list bookings)
+  # ----------------------------------------------------------
+  booking-service:
+    build:
+      context: ./booking-service
+      dockerfile: Dockerfile.local
+    image: visionstays/booking-service:local
+    container_name: booking-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+    volumes:
+      - booking-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/vs-bookings/api/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - visionstays-net
+
+  # ----------------------------------------------------------
+  # React Frontend  (served by nginx on port 3000)
+  # nginx also proxies /vs-customers/, /vs-hotels/, /vs-bookings/
+  # to the respective services so no CORS issues.
+  # ----------------------------------------------------------
+  vs-web:
+    build:
+      context: ./vs-web
+      dockerfile: Dockerfile
+      args:
+        # Empty string = same-origin calls; nginx proxy handles routing
+        - REACT_APP_API_BASE_URL=
+        - REACT_APP_HOTEL_SERVICE_URL=
+        - REACT_APP_BOOKING_SERVICE_URL=
+    image: visionstays/vs-web:local
+    container_name: vs-web
+    ports:
+      - "3000:80"
+    depends_on:
+      - customer-service
+      - hotel-service
+      - booking-service
+    networks:
+      - visionstays-net
+
+# ----------------------------------------------------------
+# Named volumes – H2 data survives container restarts
+# ----------------------------------------------------------
+volumes:
+  customer-data:
+  hotel-data:
+  booking-data:
+
+# ----------------------------------------------------------
+# Internal bridge network
+# ----------------------------------------------------------
+networks:
+  visionstays-net:
+    driver: bridge
+
